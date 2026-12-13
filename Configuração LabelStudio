@@ -1,0 +1,111 @@
+<View>
+  <Header value="Revisão de Detecções de Fissuras — Classificação de Criticidade"/>
+
+  <!-- ===== Dados da foto (preencher uma vez por imagem) ===== -->
+  <View style="display:flex; gap:24px; flex-wrap:wrap">
+    <View>
+      <Header value="Classe de agressividade ambiental (CAA — NBR 6118)" size="5"/>
+      <Choices name="caa" toName="image" choice="single-radio" required="true" showInline="true">
+        <Choice value="CAA I (wk ≤ 0,4 mm)"/>
+        <Choice value="CAA II (wk ≤ 0,3 mm)"/>
+        <Choice value="CAA III (wk ≤ 0,3 mm)"/>
+        <Choice value="CAA IV (wk ≤ 0,2 mm)"/>
+      </Choices>
+    </View>
+    <View>
+      <Header value="Escala na foto" size="5"/>
+      <Choices name="escala" toName="image" choice="single-radio" showInline="true">
+        <Choice value="Com régua/alvo"/>
+        <Choice value="GSD conhecido"/>
+        <Choice value="Sem escala"/>
+      </Choices>
+      <Number name="gsd" toName="image" min="0" step="0.01" placeholder="GSD (mm/px)"/>
+    </View>
+    <View>
+      <Header value="Qualidade da imagem" size="5"/>
+      <Choices name="qualidade" toName="image" choice="single-radio" showInline="true">
+        <Choice value="Boa"/>
+        <Choice value="Regular"/>
+        <Choice value="Ruim (refazer foto)"/>
+      </Choices>
+    </View>
+  </View>
+
+  <!-- ===== Imagem com zoom e ajustes de visualização ===== -->
+  <Image name="image" value="$image" zoom="true" zoomControl="true"
+         rotateControl="true" brightnessControl="true" contrastControl="true"
+         maxWidth="100%"/>
+
+  <!-- ===== Regiões (caixa da revisão do detector e polígono para segmentação) ===== -->
+  <RectangleLabels name="caixa" toName="image" strokeWidth="2">
+    <Label value="Fissura" background="#D62728" hotkey="1"/>
+    <Label value="Falso positivo (junta, sombra, risco)" background="#7F7F7F" hotkey="2"/>
+  </RectangleLabels>
+  <PolygonLabels name="contorno" toName="image" strokeWidth="2" pointSize="small" opacity="0.4">
+    <Label value="Fissura" background="#D62728" hotkey="3"/>
+  </PolygonLabels>
+
+  <!-- ===== Atributos de cada fissura (aparecem ao selecionar a região) ===== -->
+  <View visibleWhen="region-selected">
+    <Header value="Atributos da fissura selecionada" size="4"/>
+
+    <Header value="Abertura estimada (mm)" size="5"/>
+    <Number name="abertura_mm" toName="image" perRegion="true" min="0" max="20" step="0.05"/>
+
+    <Header value="Faixa de abertura" size="5"/>
+    <Choices name="faixa" toName="image" perRegion="true" choice="single-radio" showInline="true">
+      <Choice value="≤ 0,2 mm"/>
+      <Choice value="0,2 a 0,3 mm"/>
+      <Choice value="0,3 a 0,4 mm"/>
+      <Choice value="0,4 a 0,6 mm"/>
+      <Choice value="&gt; 0,6 mm"/>
+      <Choice value="Não mensurável na foto"/>
+    </Choices>
+
+    <Header value="Criticidade" size="5"/>
+    <Choices name="criticidade" toName="image" perRegion="true" choice="single-radio" required="true">
+      <Choice value="C1 — Aceitável: dentro do limite wk da NBR 6118 para a CAA" background="#2CA02C"/>
+      <Choice value="C2 — Atenção: acima do wk da NBR 6118 e até 0,6 mm" background="#FF7F0E"/>
+      <Choice value="C3 — Crítica: acima de 0,6 mm (NBR 15575-2)" background="#D62728"/>
+      <Choice value="Indeterminada — avaliar em campo" background="#7F7F7F"/>
+    </Choices>
+
+    <Header value="Padrão / orientação" size="5"/>
+    <Choices name="padrao" toName="image" perRegion="true" choice="single-radio" showInline="true">
+      <Choice value="Horizontal"/>
+      <Choice value="Vertical"/>
+      <Choice value="Inclinada (~45°)"/>
+      <Choice value="Mapeada (malha)"/>
+      <Choice value="Ramificada"/>
+    </Choices>
+
+    <Header value="Elemento" size="5"/>
+    <Choices name="elemento" toName="image" perRegion="true" choice="single-radio" showInline="true">
+      <Choice value="Laje"/>
+      <Choice value="Viga"/>
+      <Choice value="Pilar"/>
+      <Choice value="Parede / alvenaria"/>
+      <Choice value="Piso / pavimento"/>
+      <Choice value="Revestimento"/>
+    </Choices>
+
+    <Header value="Atividade" size="5"/>
+    <Choices name="atividade" toName="image" perRegion="true" choice="single-radio" showInline="true">
+      <Choice value="Ativa"/>
+      <Choice value="Passiva"/>
+      <Choice value="Não determinada"/>
+    </Choices>
+
+    <Header value="Manifestações associadas" size="5"/>
+    <Choices name="associadas" toName="image" perRegion="true" choice="multiple" showInline="true">
+      <Choice value="Eflorescência"/>
+      <Choice value="Manchas de corrosão"/>
+      <Choice value="Armadura exposta"/>
+      <Choice value="Infiltração / umidade"/>
+      <Choice value="Desplacamento"/>
+    </Choices>
+
+    <TextArea name="obs" toName="image" perRegion="true" rows="2"
+              placeholder="Observações (causa provável, recomendação de vistoria…)"/>
+  </View>
+</View>
