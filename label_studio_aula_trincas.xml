@@ -18,145 +18,69 @@
   └──────────────────────────────────────────────────────┘
   ══════════════════════════════════════════════════════════
 -->
-
 <View>
 
   <!-- ── TÍTULO DA TAREFA ── -->
   <Header value="🔍 Detecção de Manifestações Patológicas — Prática de Anotação"/>
 
   <!-- ── IMAGEM COM CONTROLES DE NAVEGAÇÃO ── -->
-  <Image
-    name="image"
-    value="$image"
-    zoom="true"
-    zoomControl="true"
-    brightnessControl="true"
-    contrastControl="true"
-    crosshair="true"
-  />
+  <Image name="image" value="$image"
+         zoom="true" zoomControl="true" rotateControl="true"
+         brightnessControl="true" contrastControl="true" crosshair="true"/>
 
-  <!-- ════════════════════════════════════════════════════
-       PARTE 1 — BOUNDING BOX (Detecção com YOLO)
-       ════════════════════════════════════════════════════
-       Como usar: clique e arraste para criar um retângulo
-       ao redor do defeito. Um retângulo por ocorrência.
-  -->
-  <Header value="📦 Parte 1 — Bounding Box (Detecção YOLO)"/>
-  <Text value="Clique e arraste para criar um retângulo ao redor de cada defeito. Use um retângulo por ocorrência."/>
+  <!-- ── A IMAGEM TEM DEFEITO? (uma resposta por foto) ── -->
+  <Header value="📋 Classificação da imagem" size="4"/>
+  <Choices name="imagem" toName="image" choice="single-radio" showInline="true" required="true">
+    <Choice value="🟢 Sem defeito visível" alias="sem_defeito"/>
+    <Choice value="🟠 Com defeito (anotar abaixo)" alias="com_defeito"/>
+  </Choices>
 
+  <!-- ════════ PARTE 1 — BOUNDING BOX (Detecção YOLO) ════════ -->
+  <Header value="📦 Parte 1 — Bounding Box (Detecção YOLO)" size="4"/>
+  <Text name="instr_bbox" value="Ferramenta retângulo (R): escolha a classe e arraste em volta de cada defeito. Um retângulo por ocorrência."/>
   <RectangleLabels name="bbox" toName="image" strokeWidth="2">
-    <Label value="Fissura"           background="#FF8C00" alias="fissura"/>
-    <Label value="Trinca"            background="#CC0000" alias="trinca"/>
-    <Label value="Destacamento"      background="#7B2FBE" alias="destacamento"/>
-    <Label value="Infiltração"       background="#1565C0" alias="infiltracao"/>
+    <Label value="Fissura"      background="#FF8C00" hotkey="1"/>
+    <Label value="Trinca"       background="#CC0000" hotkey="2"/>
+    <Label value="Destacamento" background="#7B2FBE" hotkey="3"/>
+    <Label value="Infiltração"  background="#1565C0" hotkey="4"/>
   </RectangleLabels>
 
-  <!-- ════════════════════════════════════════════════════
-       PARTE 2 — POLÍGONO (Segmentação de instâncias YOLO-seg)
-       ════════════════════════════════════════════════════
-       Como usar: clique nos vértices ao redor do defeito
-       e feche o polígono clicando no primeiro ponto.
-       Ideal para defeitos com forma irregular.
-  -->
-  <Header value="🔷 Parte 2 — Polígono (Segmentação YOLO-seg)"/>
-  <Text value="Clique nos vértices ao redor do defeito e feche o polígono no primeiro ponto. Melhor que o retângulo para defeitos com forma irregular."/>
-
+  <!-- ════════ PARTE 2 — POLÍGONO (Segmentação YOLO-seg) ════════ -->
+  <Header value="🔷 Parte 2 — Polígono (Segmentação YOLO-seg)" size="4"/>
+  <Text name="instr_poly" value="Ferramenta polígono (P): clique nos vértices em volta do defeito e feche no primeiro ponto."/>
   <PolygonLabels name="poly" toName="image" strokeWidth="2" pointSize="small" opacity="0.4">
-    <Label value="Fissura"           background="#FF8C00" alias="p_fissura"/>
-    <Label value="Trinca"            background="#CC0000" alias="p_trinca"/>
-    <Label value="Destacamento"      background="#7B2FBE" alias="p_destacamento"/>
-    <Label value="Infiltração"       background="#1565C0" alias="p_infiltracao"/>
+    <Label value="Fissura"      background="#FF8C00" hotkey="q"/>
+    <Label value="Trinca"       background="#CC0000" hotkey="w"/>
+    <Label value="Destacamento" background="#7B2FBE" hotkey="e"/>
+    <Label value="Infiltração"  background="#1565C0" hotkey="r"/>
   </PolygonLabels>
 
-  <!-- ════════════════════════════════════════════════════
-       PARTE 3 — PINCEL / BRUSH (Segmentação para U-Net)
-       ════════════════════════════════════════════════════
-       Como usar: selecione a classe, ajuste o tamanho do
-       pincel e pinte toda a área do defeito.
-  -->
-  <Header value="🖌️ Parte 3 — Pincel / Brush (Segmentação U-Net)"/>
-  <Text value="Selecione a classe e pinte toda a extensão do defeito. Use Ctrl+Z para desfazer. Ajuste o tamanho do pincel conforme necessário."/>
-
-  <BrushLabels name="brush" toName="image" strokeWidth="5" opacity="0.6">
-    <Label value="Fissura"           background="#FF8C00" alias="b_fissura"/>
-    <Label value="Trinca"            background="#CC0000" alias="b_trinca"/>
-    <Label value="Destacamento"      background="#7B2FBE" alias="b_destacamento"/>
-    <Label value="Infiltração"       background="#1565C0" alias="b_infiltracao"/>
+  <!-- ════════ PARTE 3 — PINCEL (Segmentação U-Net) ════════ -->
+  <Header value="🖌️ Parte 3 — Pincel / Brush (Segmentação U-Net)" size="4"/>
+  <Text name="instr_brush" value="Ferramenta pincel (B): escolha a classe, ajuste o tamanho do pincel e pinte toda a extensão do defeito. Borracha: E. Desfazer: Ctrl+Z."/>
+  <BrushLabels name="brush" toName="image">
+    <Label value="Fissura"      background="#FF8C00" hotkey="a"/>
+    <Label value="Trinca"       background="#CC0000" hotkey="s"/>
+    <Label value="Destacamento" background="#7B2FBE" hotkey="d"/>
+    <Label value="Infiltração"  background="#1565C0" hotkey="f"/>
   </BrushLabels>
 
-  <!-- ════════════════════════════════════════════════════
-       CLASSIFICAÇÃO RÁPIDA DA IMAGEM
-  -->
-  <Header value="📋 Classificação da Imagem"/>
+  <!-- ════════ ATRIBUTOS DE CADA DEFEITO (aparecem ao clicar na região) ════════ -->
+  <View visibleWhen="region-selected">
+    <Header value="🔎 Defeito selecionado" size="4"/>
 
-  <Choices name="severidade" toName="image" choice="single" showInline="true">
-    <Choice value="🟢 Sem defeito visível"          alias="ok"/>
-    <Choice value="🟡 Defeito leve — monitorar"     alias="leve"/>
-    <Choice value="🔴 Defeito grave — intervir"     alias="grave"/>
-  </Choices>
+    <Number name="abertura_mm" toName="image" perRegion="true" min="0" max="50" step="0.05"
+            placeholder="Abertura estimada (mm) — fissuras e trincas"/>
 
-  <!-- Campo de observação -->
-  <Header value="Observações"/>
-  <TextArea
-    name="obs"
-    toName="image"
-    placeholder="Ex.: trinca longitudinal de ~50 cm, possivelmente ativa."
-    rows="2"
-    editable="true"
-    maxSubmissions="1"
-  />
+    <Choices name="severidade" toName="image" perRegion="true" choice="single-radio" required="true">
+      <Choice value="🟢 Leve — monitorar (dentro do wk da NBR 6118)" alias="leve"/>
+      <Choice value="🟡 Moderado — investigar (acima do wk, até 0,6 mm)" alias="moderado"/>
+      <Choice value="🔴 Grave — intervir (acima de 0,6 mm, NBR 15575-2)" alias="grave"/>
+      <Choice value="⚪ Indeterminado — avaliar em campo" alias="indeterminado"/>
+    </Choices>
 
-</View>
-
-
-
-
-<View>
-
-  <Image
-    name="image"
-    value="$image"
-    zoom="true"
-    zoomControl="true"
-    brightnessControl="true"
-    contrastControl="true"
-    crosshair="true"
-  />
-
-  <RectangleLabels name="label" toName="image" strokeWidth="2">
-    <Label value="Fissura"      background="#FF8C00"/>
-    <Label value="Trinca"       background="#CC0000"/>
-    <Label value="Destacamento" background="#7B2FBE"/>
-    <Label value="Infiltração"  background="#1565C0"/>
-  </RectangleLabels>
-
-  <PolygonLabels name="poly" toName="image" strokeWidth="2" pointSize="small" opacity="0.4">
-    <Label value="Fissura"      background="#FF8C00"/>
-    <Label value="Trinca"       background="#CC0000"/>
-    <Label value="Destacamento" background="#7B2FBE"/>
-    <Label value="Infiltração"  background="#1565C0"/>
-  </PolygonLabels>
-
-  <BrushLabels name="brush" toName="image" strokeWidth="5" opacity="0.6">
-    <Label value="Fissura"      background="#FF8C00"/>
-    <Label value="Trinca"       background="#CC0000"/>
-    <Label value="Destacamento" background="#7B2FBE"/>
-    <Label value="Infiltração"  background="#1565C0"/>
-  </BrushLabels>
-
-  <Choices name="quality" toName="image" choice="single" showInline="true">
-    <Choice value="Sem defeito visível"/>
-    <Choice value="Defeito leve — monitorar"/>
-    <Choice value="Defeito grave — intervir"/>
-  </Choices>
-
-  <TextArea
-    name="obs"
-    toName="image"
-    placeholder="Ex.: trinca longitudinal de ~50 cm, possivelmente ativa."
-    rows="2"
-    editable="true"
-    maxSubmissions="1"
-  />
+    <TextArea name="obs" toName="image" perRegion="true" rows="2" editable="true"
+              placeholder="Ex.: trinca longitudinal de ~50 cm, possivelmente ativa."/>
+  </View>
 
 </View>
